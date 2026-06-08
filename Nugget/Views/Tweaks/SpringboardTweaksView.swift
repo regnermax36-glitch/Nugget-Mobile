@@ -2,39 +2,54 @@
 //  SpringboardTweaksView.swift
 //  Nugget
 //
-//  Created by lemin on 9/13/24.
-//
 
 import SwiftUI
 
 struct SpringboardTweaksView: View {
     @StateObject var manager: BasicPlistTweaksManager = BasicPlistTweaksManager.getManager(for: .SpringBoard)!
-    
+
     var body: some View {
-        List {
-            ForEach($manager.tweaks) { tweak in
-                if tweak.tweakType.wrappedValue == .text {
-                    Text(tweak.title.wrappedValue)
-                        .bold()
-                    TextField(tweak.placeholder.wrappedValue, text: tweak.stringValue).onChange(of: tweak.stringValue.wrappedValue, perform: { nv in
-                        do {
-                            try manager.setTweakValue(tweak.wrappedValue, newVal: nv)
-                        } catch {
-                            UIApplication.shared.alert(body: error.localizedDescription)
+        ZStack {
+            AuroraBackground(colorScheme: .auroraGreen)
+                .ignoresSafeArea()
+
+            List {
+                ForEach($manager.tweaks) { tweak in
+                    if tweak.tweakType.wrappedValue == .text {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(tweak.title.wrappedValue)
+                                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            TextField(tweak.placeholder.wrappedValue, text: tweak.stringValue)
+                                .font(.system(size: 14, design: .rounded))
+                                .onChange(of: tweak.stringValue.wrappedValue) { nv in
+                                    do {
+                                        try manager.setTweakValue(tweak.wrappedValue, newVal: nv)
+                                    } catch {
+                                        UIApplication.shared.alert(body: error.localizedDescription)
+                                    }
+                                }
                         }
-                    })
-                } else if tweak.tweakType.wrappedValue == .toggle {
-                    Toggle(tweak.title.wrappedValue, isOn: tweak.boolValue).onChange(of: tweak.boolValue.wrappedValue, perform: { nv in
-                        do {
-                            try manager.setTweakValue(tweak.wrappedValue, newVal: nv)
-                        } catch {
-                            UIApplication.shared.alert(body: error.localizedDescription)
+                        .listRowBackground(Color.white.opacity(0.04))
+                    } else if tweak.tweakType.wrappedValue == .toggle {
+                        Toggle(isOn: tweak.boolValue) {
+                            Text(tweak.title.wrappedValue)
+                                .font(.system(size: 15, weight: .medium, design: .rounded))
                         }
-                    })
+                        .onChange(of: tweak.boolValue.wrappedValue) { nv in
+                            do {
+                                try manager.setTweakValue(tweak.wrappedValue, newVal: nv)
+                            } catch {
+                                UIApplication.shared.alert(body: error.localizedDescription)
+                            }
+                        }
+                        .listRowBackground(Color.white.opacity(0.04))
+                    }
                 }
             }
+            .scrollContentBackground(.hidden)
         }
         .tweakToggle(for: .SpringBoard)
-        .navigationTitle("Springboard Tweaks")
+        .navigationTitle("SpringBoard Tweaks")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

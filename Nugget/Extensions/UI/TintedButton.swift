@@ -1,56 +1,71 @@
 //
 //  TintedButton.swift
-//  Cowabunga
-//
-//  Created by sourcelocation on 31/01/2023.
+//  Nugget
 //
 
 import SwiftUI
 
+// Legacy button style — kept for compatibility with tweak sub-views
 struct TintedButton: ButtonStyle {
     var color: Color
     var material: UIBlurEffect.Style?
     var fullwidth: Bool = false
-    
+
     func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
+
         ZStack {
             if fullwidth {
                 configuration.label
-                    .padding(15)
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .padding(.vertical, 14)
+                    .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity)
-                    .background(material == nil ? AnyView(color.opacity(0.2)) : AnyView(MaterialView(material!)))
-                    .cornerRadius(8)
-                    .foregroundColor(color)
+                    .background(background)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(color.opacity(0.3), lineWidth: 0.7)
+                    )
+                    .foregroundStyle(color)
+                    .shadow(color: color.opacity(0.2), radius: 8, x: 0, y: 4)
             } else {
                 configuration.label
-                    .padding(15)
-                    .background(material == nil ? AnyView(color.opacity(0.2)) : AnyView(MaterialView(material!)))
-                    .cornerRadius(8)
-                    .foregroundColor(color)
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .padding(.vertical, 14)
+                    .padding(.horizontal, 16)
+                    .background(background)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(color.opacity(0.3), lineWidth: 0.7)
+                    )
+                    .foregroundStyle(color)
+                    .shadow(color: color.opacity(0.15), radius: 6, x: 0, y: 3)
             }
         }
+        .opacity(pressed ? 0.75 : 1.0)
+        .scaleEffect(pressed ? 0.97 : 1.0)
+        .animation(.spring(response: 0.2, dampingFraction: 0.7), value: pressed)
     }
-    
+
+    @ViewBuilder
+    private var background: some View {
+        if let mat = material {
+            MaterialView(mat)
+        } else {
+            color.opacity(0.14)
+        }
+    }
+
     init(color: Color = .blue, fullwidth: Bool = false) {
         self.color = color
         self.fullwidth = fullwidth
     }
+
     init(color: Color = .blue, material: UIBlurEffect.Style, fullwidth: Bool = false) {
         self.color = color
         self.material = material
         self.fullwidth = fullwidth
     }
 }
-
-
-#if DEBUG
-struct FullwidthTintedButton_Previews: PreviewProvider {
-    static var previews: some View {
-        Button("Exaple") {
-            
-        }
-        .buttonStyle(TintedButton(color: .red, fullwidth: true))
-        .padding()
-    }
-}
-#endif
