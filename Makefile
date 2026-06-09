@@ -1,6 +1,6 @@
 ARCHS := arm64
 PACKAGE_FORMAT := ipa
-TARGET := iphone:clang:16.5:16.0
+TARGET := iphone:clang:latest:16.0
 
 include $(THEOS)/makefiles/common.mk
 
