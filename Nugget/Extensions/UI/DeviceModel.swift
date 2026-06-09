@@ -331,10 +331,10 @@ public extension UIDevice {
             "AppleTV14,1" : .AppleTV3_4K
         ]
     
-        guard let mcode = modelCode, let map = String(validatingUTF8: mcode), let model = modelMap[map] else { return Model.unrecognized }
+        guard let mcode = modelCode, let map = String(cString: mcode, encoding: .utf8), let model = modelMap[map] else { return Model.unrecognized }
         if model == .simulator {
             if let simModelCode = ProcessInfo().environment["SIMULATOR_MODEL_IDENTIFIER"] {
-                if let simMap = String(validatingUTF8: simModelCode), let simModel = modelMap[simMap] {
+                if let simModel = modelMap[simModelCode] {
                     return simModel
                 }
             }

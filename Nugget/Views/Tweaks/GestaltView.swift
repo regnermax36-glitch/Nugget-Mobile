@@ -250,9 +250,11 @@ struct GestaltView: View {
 
         alert.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel))
 
-        let view: UIView = UIApplication.shared.windows.first!.rootViewController!.view
+        let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+        let rootVC = scene?.windows.first?.rootViewController
+        let view: UIView = rootVC!.view
         alert.popoverPresentationController?.sourceView = view
         alert.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY, width: 0, height: 0)
-        UIApplication.shared.windows.first?.rootViewController?.present(alert, animated: true)
+        rootVC?.present(alert, animated: true)
     }
 }

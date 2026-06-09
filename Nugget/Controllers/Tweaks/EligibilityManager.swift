@@ -34,7 +34,7 @@ class EligibilityManager: ObservableObject {
         if let url = Bundle.main.url(forResource: name, withExtension: "plist"), let data = try? Data(contentsOf: url) {
             if var plist = String(data: data, encoding: .utf8) {
                 // apply the region code
-                if let regionCode = Locale.current.regionCode {
+                if let regionCode = Locale.current.region?.identifier ?? Locale.current.regionCode {
                     print("Applying for region code: \(regionCode)")
                     plist = plist.replacingOccurrences(of: "US", with: regionCode)
                 }

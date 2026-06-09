@@ -29,6 +29,20 @@ struct RootView: View {
     }
 }
 
+// MARK: - Symbol Effect Compatibility Shim
+
+private struct BounceSymbolEffect: ViewModifier {
+    let selected: Bool
+    func body(content: Content) -> some View {
+        if #available(iOS 17.0, *) {
+            content.symbolEffect(.bounce, value: selected)
+        } else {
+            content.scaleEffect(selected ? 1.15 : 1.0)
+                .animation(.spring(response: 0.25, dampingFraction: 0.6), value: selected)
+        }
+    }
+}
+
 // MARK: - Floating Glass Tab Bar
 
 struct FloatingTabBar: View {
@@ -90,7 +104,7 @@ struct FloatingTabBar: View {
         HStack(spacing: 6) {
             Image(systemName: icon)
                 .font(.system(size: 16, weight: selected ? .semibold : .regular))
-                .symbolEffect(.bounce, value: selected)
+                .modifier(BounceSymbolEffect(selected: selected))
                 .foregroundStyle(selected
                     ? LinearGradient(colors: [.blue, .purple], startPoint: .topLeading, endPoint: .bottomTrailing)
                     : LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0.5)], startPoint: .leading, endPoint: .trailing)
